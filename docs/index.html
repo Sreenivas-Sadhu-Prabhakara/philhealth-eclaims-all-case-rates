@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>PhilHealth All Case Rates Claim Builder · Open MSME</title>
+<meta name="description" content="A free, offline claim builder for PhilHealth All Case Rates confinement claims: it prices a case from a dated rate table where every row names its circular, flags likely return-to-hospital reasons before you transmit, and tracks each claim from filed to paid with the 60-day re-filing clock.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> ACR Claim Builder <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Health · Philippines</p>
+    <h1>PhilHealth All Case Rates claim builder</h1>
+    <p class="lede">A confinement claim comes back, a return to hospital, for a missing form, a code the case rate does not cover, or a pairing PhilHealth does not accept. This tool catches those before you transmit. It prices the case from a rate table in which every row names its circular, and it keeps each claim's trail from filed to paid.</p>
+    <div class="who">
+      <span class="pill">Small hospitals, infirmaries, surgical and maternity clinics</span>
+      <span class="pill reg">PC 2026-0005 · PC 2026-0023 TAPAT · PA 2026-0027, 0036, 0063</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>Read this first</h2>
+    <p class="note"><strong>This tool files nothing.</strong> It is connected to no PhilHealth system. Its export is its own working file, not an eClaims submission and not an XML Statement of Account. Since 1 July 2026 claims go only through eClaims 3.0 (PhilHealth Advisory 2026-0027), so file through a PhilHealth-certified eClaims 3.0 provider. Every peso amount it shows comes from a rate row you have confirmed against the circular. Until you have, the claim is stamped DRAFT and cannot be recorded as filed.</p>
+
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Prices from a dated table</h3><p>One row per code, facility level and range of admission dates, each with its circular. A code with no row gets no amount. Two rows that both fit are refused, never guessed between.</p></div>
+      <div class="feat"><h3>Checks the pairing honestly</h3><p>A case rate must be for a code on the claim. A cesarean needs its ICD-10 indication. Where your rate row lists no accepted indications, the claim says "pairing NOT checked", never "matched".</p></div>
+      <div class="feat"><h3>Flags likely RTH reasons</h3><p>Missing Claim Form 5 or XML eSOA on an inpatient claim, no detailed CF4 for a delivery, a maternal rate claimed as a second case rate, impossible dates, an unrecorded PBEF. Each finding names its source, or says it is unverified.</p></div>
+      <div class="feat"><h3>Works out TAPAT</h3><p>For admissions from 1 January 2027, the 20% top-up on the first case rate only. It checks the contribution test, the member category and the package exclusions. A top-up it cannot work out is shown as "not worked out", never as "no".</p></div>
+      <div class="feat"><h3>Tracks filed to paid</h3><p>An append-only trail: filed, return notice received, re-filed, paid or denied. The re-filing clock runs 60 days from receipt of the notice. A short payment reads as short.</p></div>
+      <div class="feat"><h3>Freezes what was filed</h3><p>Each filing stores a copy of the claim, its computation and the rate rows it used. Withdrawing a rate later cannot change what a filed claim says.</p></div>
+    </div>
+
+    <h2>A worked example (made up)</h2>
+    <p>Every name and number here is invented. A Level 2 hospital admits the spouse of a member for a primary cesarean section on 10 December 2026 and discharges her on 13 December. Final diagnosis <code>O82.0</code>, procedure RVS <code>59513</code>, first case rate RVS 59513.</p>
+    <ol class="steps">
+      <li>On the Case rates tab, row R002 (RVS 59513, PHP 58,000, PhilHealth Circular No. 2026-0005, Table 1) is not yet confirmed. The builder shows PHP 58,000.00 stamped <strong>DRAFT</strong>, and "Filed" is refused.</li>
+      <li>The coder also enters D&amp;C (RVS 58120) as a second case rate. That is blocked: PC 2026-0005 V.Q.4 says these maternal rates may not be claimed as a second case rate.</li>
+      <li>R002 has no indication list, so the claim warns "pairing NOT checked" for O82.0. The coder adds <code>O82, O32.1</code> as the indications the office accepts, and the warning clears.</li>
+      <li>The coder re-types PHP 58,000.00 and the start date to confirm R002. The claim now reads PHP 58,000.00 with no blocking finding. File by 11 February 2027: 13 December plus 60 days, 44 days from 29 December.</li>
+      <li>Filed on 20 December. A return notice is received on 27 December ("CF4 course in the ward incomplete"): re-file by 25 February 2027. Re-filed on 29 December, then paid PHP 57,500: the trail reads "PHP 500.00 LESS than the PHP 58,000.00 this tool computed when it was filed".</li>
+    </ol>
+    <p>The TAPAT illustration in PhilHealth Circular No. 2026-0023 (V.C) is a test case: a standard first case rate of PHP 29,250 plus a 20% top-up of PHP 5,850 gives PHP 35,100. A first case rate from PC 2026-0005 gets no top-up, because those packages are Rationalized Case Rates (PC 2026-0023 Annex A).</p>
+
+    <h2>The rules it implements</h2>
+    <div class="tablewrap" tabindex="0">
+    <table class="breakdown">
+      <thead><tr><th>Rule</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Eight package rates for maternal and gynecologic care in L1 to L3 hospitals (NSD01, 59513, 59514, 59620, 58100, 58120, 59812, 59814). Not claimable as second case rates. Detailed CF4. HAMA or absconded pays the SOA amount, capped at the rate.</td><td>PhilHealth Circular No. 2026-0005, V.P Table 1, V.Q.4, V.Q.12–14, V.R.5</td></tr>
+        <tr><td>Claims filed within 60 calendar days. This tool counts them from discharge, which is its own reading.</td><td>PC 2026-0005, V.Q.8</td></tr>
+        <tr><td>Only eClaims 3.0 from 1 July 2026, with the Statement of Account in XML (a PDF is returned)</td><td>PhilHealth Advisories 2026-0022 and 2026-0027</td></tr>
+        <tr><td>Claim Form 5 compulsory for inpatient discharges from 1 August 2026</td><td>PhilHealth Advisory 2026-0036; Circular 2026-0012</td></tr>
+        <tr><td>A returned claim is re-filed within 60 days of receiving the notice, or it is denied</td><td>PhilHealth Advisory 2026-0063 (Circular 35 s. 2013)</td></tr>
+        <tr><td>TAPAT: 20% of the first case rate, for admissions from 1 January 2027 for an initial year. It needs 15 monthly contributions as a Direct Contributor in the 18 months before admission, and retroactive payments count only if made 3 months before admission. Excluded: second case rates, Z Benefits, Rationalized Case Rates, outpatient and multi-session packages, Lifetime Members and members whose employee share is not collected. Supported by the PBEF and the SOOF.</td><td>PhilHealth Circular No. 2026-0023, IV.G–H, V.A–B, V.F, VII, X, Annex A</td></tr>
+        <tr><td>Everything else checked: CF1, CF2 and CSF readiness, PIN length, names, the attending physician's PAN</td><td><strong>Not sourced.</strong> This tool's working list; the interface marks each one.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h2>Install and run</h2>
+    <pre><code>git clone https://github.com/sreenivas-sadhu-prabhakara/philhealth-eclaims-all-case-rates
+cd philhealth-eclaims-all-case-rates
+go build -o philhealth-eclaims-all-case-rates .
+./philhealth-eclaims-all-case-rates            # then open http://127.0.0.1:8080/
+./philhealth-eclaims-all-case-rates -addr 127.0.0.1:8137 -data ~/claims/register.json</code></pre>
+    <p>Go 1.25 or later, standard library only. Everything is kept in one JSON file, written owner-only. It holds patients' PhilHealth numbers and diagnoses, which is sensitive personal information under the Data Privacy Act of 2012. Treat a copy of it like a paper chart.</p>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It does not transmit, and its file is not accepted by PhilHealth.</li>
+      <li>It does not ship the full All Case Rates list. Only the eight PC 2026-0005 rows are included; you add the rows you use, each with its circular.</li>
+      <li>It does not hold a list of ICD-10 codes accepted with each procedure. You keep that list.</li>
+      <li>It does not read the member's contribution record or run the PBEF. You type in what they say.</li>
+      <li>It does not cover co-payment caps, the ANCEH fee schedule, birthing-home packages (PC 2026-0006) or Z Benefits.</li>
+    </ul>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. No outbound calls.</span>
+  </div>
+</footer>
+<script src="assets/ui.js"></script>
+</body>
+</html>

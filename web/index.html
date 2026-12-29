@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>PhilHealth All Case Rates Claim Builder · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> ACR Claim Builder <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Health · Philippines</p>
+    <h1>PhilHealth All Case Rates claim builder</h1>
+    <p class="lede">Price a confinement from a rate table in which every row names its circular, catch the usual return-to-hospital reasons before you transmit, and follow each claim from filed to paid, with the 60-day re-filing clock after a return.</p>
+    <div class="who">
+      <span class="pill">Small hospitals, infirmaries, surgical and maternity clinics</span>
+      <span class="pill reg">PC 2026-0005 · PC 2026-0023 TAPAT · eClaims 3.0 (PA 2026-0027, 0036, 0063)</span>
+      <span class="pill">Runs on your machine; files nothing</span>
+    </div>
+  </section>
+
+  <p class="note strong">This tool is connected to no PhilHealth system and transmits nothing. Its export is its own working file, not an eClaims submission. Since 1 July 2026 claims go only through eClaims 3.0: file through a PhilHealth-certified eClaims 3.0 provider. Every peso figure comes from the rate table on the <em>Case rates</em> tab. A figure you have not confirmed there stamps the claim DRAFT and blocks recording it as filed.</p>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="claims" aria-pressed="true">Claims</button>
+    <button type="button" data-tab="builder" aria-pressed="false">Claim builder</button>
+    <button type="button" data-tab="trail" aria-pressed="false">Filed to paid</button>
+    <button type="button" data-tab="rates" aria-pressed="false">Case rates</button>
+    <button type="button" data-tab="rules" aria-pressed="false">Rules &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── claims ───────── -->
+  <section class="card panel" id="panel-claims">
+    <h2>Claims, most urgent first</h2>
+    <div class="counts" id="counts"></div>
+    <div id="alerts"></div>
+    <div class="btnrow"><button class="btn primary" type="button" id="new-claim">Start a new claim</button></div>
+    <div id="claim-list" class="stack"></div>
+    <p class="empty" id="claims-empty" hidden>No claims yet. Start one, or check the rate table on the <em>Case rates</em> tab first: every amount comes from it.</p>
+  </section>
+
+  <!-- ───────── builder ───────── -->
+  <section class="card panel" id="panel-builder" hidden>
+    <h2 id="builder-title">New claim</h2>
+    <form id="claim-form" autocomplete="off" novalidate>
+      <fieldset>
+        <legend>Patient and member <span class="hint">CF1 data</span></legend>
+        <div class="row3">
+          <div class="field"><label for="f-last">Last name</label><div class="inp"><input type="text" id="f-last"></div></div>
+          <div class="field"><label for="f-first">First name</label><div class="inp"><input type="text" id="f-first"></div></div>
+          <div class="field"><label for="f-middle">Middle name</label><div class="inp"><input type="text" id="f-middle"></div></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="f-pin">PhilHealth number (PIN) <span class="hint">12 digits</span></label><div class="inp"><input type="text" id="f-pin" inputmode="numeric" placeholder="00-000000000-0"></div></div>
+          <div class="field"><label for="f-birth">Birth date</label><div class="inp"><input type="date" id="f-birth"></div></div>
+          <div class="field"><label for="f-sex">Sex</label><select id="f-sex"><option value="">—</option><option value="F">F</option><option value="M">M</option></select></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="f-rel">Patient is</label>
+            <select id="f-rel"><option value="member">the member</option><option value="spouse">the member's spouse</option><option value="child">the member's child</option><option value="parent">the member's parent</option></select></div>
+          <div class="field dep"><label for="f-mname">Member's name</label><div class="inp"><input type="text" id="f-mname"></div></div>
+          <div class="field dep"><label for="f-mpin">Member's PIN</label><div class="inp"><input type="text" id="f-mpin" inputmode="numeric" placeholder="00-000000000-0"></div></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Confinement <span class="hint">CF2 data</span></legend>
+        <div class="row3">
+          <div class="field"><label for="f-level">Facility level</label><select id="f-level"></select></div>
+          <div class="field"><label for="f-accr">Facility accreditation no.</label><div class="inp"><input type="text" id="f-accr"></div></div>
+          <div class="field"><label for="f-pan">Attending physician PAN</label><div class="inp"><input type="text" id="f-pan"></div></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="f-type">Patient type</label><select id="f-type"><option value="inpatient">Inpatient (confinement)</option><option value="outpatient">Outpatient procedure</option></select></div>
+          <div class="field"><label for="f-adm">Admitted on</label><div class="inp"><input type="date" id="f-adm"></div></div>
+          <div class="field"><label for="f-dis">Discharged on</label><div class="inp"><input type="date" id="f-dis"></div></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="f-disp">Disposition</label>
+            <select id="f-disp"><option value="">— not recorded —</option><option value="improved">Improved</option><option value="recovered">Recovered</option><option value="transferred">Transferred</option><option value="hama">Home against medical advice (HAMA)</option><option value="absconded">Absconded</option><option value="expired">Expired</option></select></div>
+          <div class="field"><label for="f-soa">SOA total, PHP <span class="hint">needed for HAMA or absconded</span></label><div class="inp has-pre"><span class="pre">₱</span><input type="text" id="f-soa" inputmode="decimal" placeholder="0.00"></div></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Codes and case rate</legend>
+        <div class="row2">
+          <div class="field"><label for="f-dx">Final diagnoses, ICD-10 <span class="hint">primary first; separate with commas</span></label><div class="inp"><input type="text" id="f-dx" placeholder="O80.0"></div></div>
+          <div class="field"><label for="f-px">Procedures, RVS <span class="hint">five digits each</span></label><div class="inp"><input type="text" id="f-px" placeholder="59513"></div></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="f-c1t">First case rate</label>
+            <div class="pair"><select id="f-c1t" aria-label="First case rate code type"><option value="PACKAGE">Package</option><option value="ICD10">ICD-10</option><option value="RVS">RVS</option></select><div class="inp"><input type="text" id="f-c1" aria-label="First case rate code" placeholder="NSD01"></div></div></div>
+          <div class="field"><label for="f-c2t">Second case rate <span class="hint">optional</span></label>
+            <div class="pair"><select id="f-c2t" aria-label="Second case rate code type"><option value="ICD10">ICD-10</option><option value="RVS">RVS</option><option value="PACKAGE">Package</option></select><div class="inp"><input type="text" id="f-c2" aria-label="Second case rate code"></div></div></div>
+        </div>
+        <div id="candidates"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Eligibility and the TAPAT top-up</legend>
+        <div class="row3">
+          <div class="field"><label for="f-pbefon">PBEF checked on</label><div class="inp"><input type="date" id="f-pbefon"></div></div>
+          <div class="field"><label for="f-pbefres">PBEF result</label><select id="f-pbefres"><option value="">— not recorded —</option><option value="eligible">Eligible</option><option value="not-eligible">Not eligible</option></select></div>
+          <div class="field"><label for="f-pbefref">PBEF reference <span class="hint">optional</span></label><div class="inp"><input type="text" id="f-pbefref"></div></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="f-cat">Member category</label><select id="f-cat"></select></div>
+          <div class="field"><label for="f-spr">Months paid as a Direct Contributor <span class="hint">in the 18 months before admission</span></label><div class="inp"><input type="number" id="f-spr" min="0" max="60" step="1"></div></div>
+          <div class="field"><label for="f-retro">Of those, retroactive and paid late <span class="hint">less than 3 months before admission</span></label><div class="inp"><input type="number" id="f-retro" min="0" max="60" step="1"></div></div>
+        </div>
+        <p class="hint" id="spr-note">Read both counts off the member's contribution record for this admission date. Change the admission date and they are cleared, because they belong to a different 18 months.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Documents prepared <span class="hint">a tick means "ready"; this tool stores no document</span></legend>
+        <div class="toggles" id="docs"></div>
+      </fieldset>
+
+      <div class="field"><label for="f-notes">Notes <span class="hint">optional, kept with the claim</span></label><div class="inp"><input type="text" id="f-notes"></div></div>
+
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="save">Save and check</button>
+        <button class="btn ghost" type="button" id="print">Print the check</button>
+        <a class="btn ghost" id="export" href="#" hidden>Download the working file</a>
+        <button class="btn ghost" type="button" id="discard" hidden>Discard this draft</button>
+      </div>
+      <p class="note" id="locked" hidden></p>
+    </form>
+
+    <div id="result" class="result" aria-live="polite"></div>
+  </section>
+
+  <!-- ───────── trail ───────── -->
+  <section class="card panel" id="panel-trail" hidden>
+    <h2>From filed to paid</h2>
+    <div class="field"><label for="t-claim">Claim</label><select id="t-claim"></select></div>
+    <div id="t-status"></div>
+    <h3 class="sub">Its trail <span class="hint">append-only: an entry is never edited or deleted, only voided by a later correction</span></h3>
+    <ol id="t-events" class="timeline"></ol>
+    <h3 class="sub">Record what happened</h3>
+    <form id="event-form" autocomplete="off" novalidate>
+      <div class="row3">
+        <div class="field"><label for="e-kind">What happened</label>
+          <select id="e-kind">
+            <option value="filed">Filed through our eClaims 3.0 provider</option>
+            <option value="returned">Return-to-hospital (RTH) notice received</option>
+            <option value="refiled">Re-filed after correction</option>
+            <option value="paid">Paid by PhilHealth</option>
+            <option value="denied">Denied</option>
+            <option value="correction">Correction: void an earlier entry</option>
+          </select></div>
+        <div class="field"><label for="e-on">On <span class="hint">the day it happened</span></label><div class="inp"><input type="date" id="e-on"></div></div>
+        <div class="field"><label for="e-ref">Reference <span class="hint">transmittal, claim series or voucher no.</span></label><div class="inp"><input type="text" id="e-ref"></div></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="e-reason">Reason <span class="hint">as the notice words it</span></label><div class="inp"><input type="text" id="e-reason"></div></div>
+        <div class="field"><label for="e-amount">Amount paid, PHP</label><div class="inp has-pre"><span class="pre">₱</span><input type="text" id="e-amount" inputmode="decimal" placeholder="0.00"></div></div>
+        <div class="field"><label for="e-voids">Entry to void</label><select id="e-voids"><option value="0">—</option></select></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Record it</button></div>
+      <p class="hint">"Filed" and "re-filed" are refused while the claim has a blocking finding or an unconfirmed figure, and each stores a frozen copy of the claim and its computation. Recording one here does not transmit anything.</p>
+    </form>
+  </section>
+
+  <!-- ───────── rates ───────── -->
+  <section class="card panel" id="panel-rates" hidden>
+    <h2>Case rate table</h2>
+    <p class="hint">Every peso amount this tool shows comes from one row here, picked by code, facility level and admission date. A code with no row gets no amount, never a guess. The starting rows are PhilHealth Circular No. 2026-0005, Table 1, read from the circular itself. PhilHealth replaced the older table piece by piece in 2024 to 2026, and the rest of the All Case Rates list is not shipped: add the rows you use, each with its circular.</p>
+    <p class="note">Confirm each row against your own copy of the circular before you rely on it: re-type its amount and the first admission date it applies to. PC 2026-0005 took effect on publication after signing on 28 April 2026. Its publication date is not verified here, so the starting rows begin on the signing date until you confirm it.</p>
+    <div class="counts" id="rate-counts"></div>
+    <div id="rate-list" class="stack"></div>
+
+    <h3 class="sub">Add a row from a circular</h3>
+    <form id="rate-form" autocomplete="off" novalidate>
+      <div class="row3">
+        <div class="field"><label for="r-type">Code type</label><select id="r-type"><option value="RVS">RVS (procedure)</option><option value="ICD10">ICD-10 (medical case)</option><option value="PACKAGE">Package code</option></select></div>
+        <div class="field"><label for="r-code">Code</label><div class="inp"><input type="text" id="r-code"></div></div>
+        <div class="field"><label for="r-amount">Case rate, PHP</label><div class="inp has-pre"><span class="pre">₱</span><input type="text" id="r-amount" inputmode="decimal"></div></div>
+      </div>
+      <div class="field"><label for="r-desc">Description, as the circular words it</label><div class="inp"><input type="text" id="r-desc"></div></div>
+      <div class="row3">
+        <div class="field"><label for="r-from">Admissions from</label><div class="inp"><input type="date" id="r-from"></div></div>
+        <div class="field"><label for="r-to">Admissions to <span class="hint">empty if open</span></label><div class="inp"><input type="date" id="r-to"></div></div>
+        <div class="field"><label for="r-class">Package class <span class="hint">decides the TAPAT top-up</span></label><select id="r-class"></select></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="r-circ">Circular</label><div class="inp"><input type="text" id="r-circ" placeholder="PhilHealth Circular No. …"></div></div>
+        <div class="field"><label for="r-sec">Section or table</label><div class="inp"><input type="text" id="r-sec"></div></div>
+        <div class="field"><label for="r-second">As a second case rate</label><select id="r-second"><option value="">Not known</option><option value="50">Paid at 50%</option><option value="100">Paid in full</option><option value="no">May not be a second case rate</option></select></div>
+      </div>
+      <div class="field"><label for="r-url">Source address <span class="hint">optional</span></label><div class="inp"><input type="text" id="r-url"></div></div>
+      <fieldset class="levels"><legend>Facility levels it applies to</legend><div class="toggles" id="r-levels"></div></fieldset>
+      <div class="toggles">
+        <label for="r-ind"><input type="checkbox" id="r-ind"> Needs the ICD-10 code of its indication</label>
+        <label for="r-cf4"><input type="checkbox" id="r-cf4"> Needs a detailed CF4</label>
+        <label for="r-hama"><input type="checkbox" id="r-hama"> HAMA or absconded pays the SOA, capped at the rate</label>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Add this row</button></div>
+    </form>
+  </section>
+
+  <!-- ───────── rules ───────── -->
+  <section class="card panel" id="panel-rules" hidden>
+    <h2>What every claim is checked for</h2>
+    <p class="hint">A <span class="basis statute">sourced</span> check names the issuance it comes from. An <span class="basis convention">unverified</span> check is this tool's own working list of what an eClaims claim carries. The current CF1 to CF4 field rules under eClaims 3.0 were not available to check, so treat these as a prompt and follow what your own PhilHealth office returns claims for. <strong>Blocking</strong> checks stop a claim being recorded as filed.</p>
+    <div class="tablewrap" tabindex="0"><table class="breakdown stacked" id="req-table"><thead><tr><th>Check</th><th>Blocks filing</th><th>Where it comes from</th></tr></thead><tbody></tbody></table></div>
+
+    <h3 class="sub">Rule figures</h3>
+    <p class="hint">Each figure is from the issuance named beside it, read on 29 December 2026. Change one only when PhilHealth does. A claim already recorded as filed keeps the figures it was filed under.</p>
+    <form id="params-form" autocomplete="off" novalidate>
+      <div class="row3">
+        <div class="field"><label for="p-filing">Filing period, days after discharge <span class="hint">PC 2026-0005 V.Q.8</span></label><div class="inp"><input type="number" id="p-filing" min="1" max="365"></div></div>
+        <div class="field"><label for="p-refile">Re-filing period, days after an RTH notice <span class="hint">PA 2026-0063</span></label><div class="inp"><input type="number" id="p-refile" min="1" max="365"></div></div>
+        <div class="field"><label for="p-esoa">XML eSOA required for filings from <span class="hint">PA 2026-0027</span></label><div class="inp"><input type="date" id="p-esoa"></div></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="p-cf5">CF5 required for discharges from <span class="hint">PA 2026-0036</span></label><div class="inp"><input type="date" id="p-cf5"></div></div>
+        <div class="field"><label for="p-tpct">TAPAT top-up, per cent of the first case rate <span class="hint">PC 2026-0023 V.A.2</span></label><div class="inp"><input type="number" id="p-tpct" min="1" max="100"></div></div>
+        <div class="field"><label for="p-tfrom">TAPAT for admissions from <span class="hint">PC 2026-0023 X</span></label><div class="inp"><input type="date" id="p-tfrom"></div></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="p-tto">TAPAT for admissions to <span class="hint">the initial year, VII; extend it if PhilHealth does</span></label><div class="inp"><input type="date" id="p-tto"></div></div>
+        <div class="field"><label for="p-spr">Months of contributions needed <span class="hint">IV.H</span></label><div class="inp"><input type="number" id="p-spr" min="1" max="60"></div></div>
+        <div class="field"><label for="p-win">…within this many months before admission <span class="hint">IV.H</span></label><div class="inp"><input type="number" id="p-win" min="1" max="60"></div></div>
+      </div>
+      <div class="field"><label for="p-retro">Retroactive payments count if paid at least this many months before admission <span class="hint">IV.G</span></label><div class="inp"><input type="number" id="p-retro" min="0" max="24"></div></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save these figures</button>
+        <button class="btn ghost" type="button" id="params-reset">Back to the figures as read</button>
+      </div>
+    </form>
+
+    <h3 class="sub">Facility defaults <span class="hint">copied into each new claim</span></h3>
+    <form id="facility-form" autocomplete="off" novalidate>
+      <div class="row3">
+        <div class="field"><label for="fa-name">Facility name</label><div class="inp"><input type="text" id="fa-name"></div></div>
+        <div class="field"><label for="fa-level">Level</label><select id="fa-level"></select></div>
+        <div class="field"><label for="fa-accr">PhilHealth accreditation no.</label><div class="inp"><input type="text" id="fa-accr"></div></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save the defaults</button></div>
+    </form>
+
+    <h3 class="sub">Where your data lives, and who can read it</h3>
+    <p class="hint">One JSON file, written owner-only. It holds patients' PhilHealth numbers and diagnoses, which is sensitive personal information under the Data Privacy Act of 2012 (RA 10173). It can be read by the account that runs this tool, by that machine's administrators, and by anyone holding a copy. Back it up by copying the file. No PIN appears in an export's file name.</p>
+    <pre tabindex="0" id="data-file"></pre>
+
+    <h3 class="sub">Other Open MSME tools for clinics</h3>
+    <p class="hint">Plain text to copy; this tool makes no outbound request.</p>
+    <pre tabindex="0">PhilHealth YAKAP (Konsulta) Claim Helper — primary care encounters
+  https://sreenivas-sadhu-prabhakara.github.io/philhealth-konsulta-claim-helper/
+FDA-PH License &amp; Renewal Tracker
+  https://sreenivas-sadhu-prabhakara.github.io/fda-ph-license-renewal-tracker/</pre>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your claims stay on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

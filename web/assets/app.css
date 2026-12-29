@@ -1,0 +1,111 @@
+/* ACR Claim Builder: the few components the shared kit does not carry. Built
+   from the kit's tokens so light and dark both work without a second palette. */
+
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 26px 0 6px; font-size: .98rem; }
+.panel p.hint, p.hint { font-size: .85rem; color: var(--ink-3); max-width: 72ch; margin: 0 0 12px; }
+:root { --warn-text: color-mix(in srgb, var(--warn) 72%, var(--ink)); --ok-text: color-mix(in srgb, var(--ok) 80%, var(--ink)); --bad-text: color-mix(in srgb, var(--bad) 85%, var(--ink)); }
+.hint { font-weight: 400; color: var(--ink-3); font-size: .78rem; }
+.note.strong { color: var(--ink-2); border-left-color: var(--tool); }
+
+.flash { font-size: .9rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+.empty { font-size: .9rem; color: var(--ink-3); }
+
+fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 14px 2px; margin: 0 0 16px; min-width: 0; }
+legend { font-weight: 700; font-size: .95rem; padding: 0 6px; }
+input[type=date] { width: 100%; font: inherit; font-size: .95rem; padding: 10px 12px; border-radius: 9px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); }
+input:disabled, select:disabled { opacity: .6; }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.row2 > *, .row3 > * { min-width: 0; }
+@media (max-width: 700px) { .row2, .row3 { grid-template-columns: 1fr; gap: 0; } }
+.pair { display: grid; grid-template-columns: 110px 1fr; gap: 8px; }
+.toggles { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 12px; }
+.toggles label { font-size: .9rem; color: var(--ink-2); display: inline-flex; gap: 7px; align-items: center; }
+.toggles input { width: 18px; height: 18px; accent-color: var(--tool); }
+fieldset.levels { padding-bottom: 0; }
+
+/* counts strip */
+.counts { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 16px; }
+.counts .c { flex: 1 1 104px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); padding: 10px 12px; }
+.counts .c .n { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.counts .c .l { font-size: .72rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.counts .c.red { border-left: 3px solid var(--bad); } .counts .c.red .n { color: var(--bad); }
+.counts .c.amber { border-left: 3px solid var(--warn); } .counts .c.amber .n { color: var(--warn-text); }
+.counts .c.green { border-left: 3px solid var(--ok); } .counts .c.green .n { color: var(--ok-text); }
+
+/* chips */
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: .74rem; padding: 3px 8px;
+  border-radius: 6px; white-space: nowrap; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); }
+.chip.red { color: var(--bad-text); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.chip.amber { color: var(--warn-text); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+.chip.green { color: var(--ok-text); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.basis { display: inline-block; font-family: var(--mono); font-size: .72rem; padding: 2px 7px; border-radius: 5px;
+  border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-3); }
+.basis.statute { color: var(--tool-text); border-color: color-mix(in srgb, var(--tool) 35%, var(--line)); }
+.basis.convention { color: var(--warn-text); border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
+
+/* stacked cards (claims, rate rows): no table to overflow a phone */
+.stack { display: grid; gap: 10px; }
+.item { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; background: var(--surface); min-width: 0; }
+.item.bad { border-left: 3px solid var(--bad); } .item.warn { border-left: 3px solid var(--warn); } .item.ok { border-left: 3px solid var(--ok); }
+.item.gone { opacity: .7; }
+.item .top { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; justify-content: space-between; }
+.item .t { font-weight: 700; overflow-wrap: anywhere; }
+.item .m { font-size: .85rem; color: var(--ink-2); overflow-wrap: anywhere; margin-top: 4px; }
+.item .amt { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+.item .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.item .acts .btn { padding: 7px 12px; font-size: .85rem; }
+.item details { margin-top: 8px; font-size: .88rem; }
+.item details summary { cursor: pointer; color: var(--ink-2); font-weight: 600; }
+.item details .row3, .item details .row2 { margin-top: 8px; }
+.item a { overflow-wrap: anywhere; }
+
+/* the result of a check */
+.result { margin-top: 20px; }
+.verdict { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; background: var(--surface-2); }
+.verdict.bad { border-left: 4px solid var(--bad); } .verdict.ok { border-left: 4px solid var(--ok); } .verdict.warn { border-left: 4px solid var(--warn); }
+.verdict .k { font-size: .8rem; color: var(--ink-3); }
+.verdict .v { font-size: 1.9rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--tool-text); overflow-wrap: anywhere; }
+.verdict .v.none { color: var(--bad); font-size: 1.3rem; }
+.verdict .sub { font-size: .88rem; color: var(--ink-2); margin-top: 4px; }
+.stamp { display: inline-block; font-family: var(--mono); font-weight: 800; letter-spacing: .12em; color: var(--bad);
+  border: 2px solid var(--bad); border-radius: 6px; padding: 2px 10px; margin-bottom: 8px; }
+.lines .line { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.lines .line .lbl { font-weight: 600; }
+.lines .line .why { grid-column: 1 / -1; font-size: .85rem; color: var(--ink-2); overflow-wrap: anywhere; }
+.lines .line .amt { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; white-space: nowrap; }
+.lines .line .amt.none { color: var(--bad); }
+.findings { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.findings li { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: .9rem; }
+.findings li.block { border-left: 3px solid var(--bad); } .findings li.warn { border-left: 3px solid var(--warn); }
+.findings .ft { font-weight: 600; color: var(--ink); }
+.findings .fx { color: var(--ink-2); margin: 3px 0; overflow-wrap: anywhere; }
+.findings .fs { font-size: .8rem; color: var(--ink-3); overflow-wrap: anywhere; }
+
+/* trail */
+.timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.timeline li { border-left: 3px solid var(--tool); padding: 6px 12px; background: var(--surface-2); border-radius: 0 8px 8px 0; font-size: .9rem; overflow-wrap: anywhere; }
+.timeline li.voided { border-left-color: var(--line-2); color: var(--ink-3); }
+.timeline li.voided .what { text-decoration: line-through; }
+.timeline li .when { font-family: var(--mono); font-size: .8rem; color: var(--ink-3); }
+
+/* requirements table, stacked on a phone */
+.tablewrap { overflow-x: auto; }
+@media (max-width: 700px) {
+  table.stacked thead { position: absolute; left: -9999px; }
+  table.stacked tr { display: block; border-bottom: 1px solid var(--line); padding: 8px 0; }
+  table.stacked td { display: block; border: none; padding: 2px 0; }
+  table.stacked td::before { content: attr(data-label) ": "; font-weight: 600; color: var(--ink-3); font-size: .8rem; }
+}
+
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+@media print {
+  .tabs, .flash, #claim-form .btnrow, .hero, .note.strong, #panel-claims, #panel-trail, #panel-rates, #panel-rules { display: none !important; }
+  #panel-builder { display: block !important; }
+  .stamp { border-width: 3px; font-size: 1.4rem; }
+}

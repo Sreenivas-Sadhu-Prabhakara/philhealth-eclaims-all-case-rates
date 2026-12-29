@@ -1,0 +1,25 @@
+{
+  "_about": "Seed case-rate rows. Every row is transcribed from PhilHealth Circular No. 2026-0005, Table 1 (section V.P), read from the scanned circular at https://www.philhealth.gov.ph/circulars/2026/PC2026-0005.pdf on 29 December 2026. The circular was signed 28 April 2026 and 'shall take effect immediately after publication' (section X); the publication date was not verified, so 'from' is the signing date and every row starts unconfirmed: the operator must confirm the date and the amount before any claim using it can be filed. Rows in this list are Rationalized Case Rates (PC 2026-0023 Annex A item 2) and may not be claimed as a second case rate (PC 2026-0005 V.Q.4). ANCEH (additional antenatal diagnostics, paid as a sum of fee-schedule items) is not a fixed rate and is not seeded.",
+  "rows": [
+    {"codeType":"PACKAGE","code":"NSD01","description":"Vaginal delivery (Normal Spontaneous Delivery Benefit) for L1 to L3 hospitals","amount":2900000},
+    {"codeType":"RVS","code":"59513","description":"Cesarean section; primary","amount":5800000,"requiresIndication":true},
+    {"codeType":"RVS","code":"59514","description":"Cesarean delivery","amount":5800000,"requiresIndication":true},
+    {"codeType":"RVS","code":"59620","description":"Cesarean delivery only, following attempted vaginal delivery, after previous cesarean delivery","amount":6200000,"requiresIndication":true},
+    {"codeType":"RVS","code":"58100","description":"Endometrial sampling (biopsy)","amount":3150000},
+    {"codeType":"RVS","code":"58120","description":"Dilation and curettage","amount":3650000},
+    {"codeType":"RVS","code":"59812","description":"Treatment of incomplete abortion, any trimester, completed surgically","amount":2400000},
+    {"codeType":"RVS","code":"59814","description":"Manual vacuum aspiration for spontaneous abortion","amount":2145000}
+  ],
+  "common": {
+    "levels": ["L1","L2","L3"],
+    "from": "2026-04-28",
+    "circular": "PhilHealth Circular No. 2026-0005",
+    "section": "V.P Table 1",
+    "sourceUrl": "https://www.philhealth.gov.ph/circulars/2026/PC2026-0005.pdf",
+    "class": "rationalized",
+    "secondCaseRate": "no",
+    "requiresCF4Detail": true,
+    "hamaPaysSOA": true,
+    "note": "Effective on publication after signing on 28 April 2026; publication date not verified — confirm it. Detailed CF4 required for NSD, CS and D&C (V.Q.12, V.Q.13). HAMA or absconded: PhilHealth pays the SOA amount, not more than the rate (V.R.5)."
+  }
+}
