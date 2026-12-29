@@ -55,7 +55,8 @@ var Requirements = []Requirement{
 	{"dates", "Admission and discharge are recorded, discharge is not before admission, and neither is in the future", "block", "", ""},
 	{"diagnosis", "At least one final diagnosis is coded in ICD-10", "block", "PhilHealth Circular No. 2026-0005, V.Q.1 (correct ICD-10 coding of the primary diagnosis)", srcPC0005},
 	{"filing-window", "The claim is filed within 60 calendar days (counted by this tool from the day of discharge)", "warn", "PhilHealth Circular No. 2026-0005, V.Q.8; late-filing rules apply after it (V.Q.9)", srcPC0005},
-	{"refile-window", "A returned claim is re-filed within 60 days of receiving the return notice, or it is denied", "block", "PhilHealth Advisory No. 2026-0063 (Circular No. 35 s. 2013)", srcPA0063},
+	// A warning, not a block: a re-filing that happened late is still recorded, marked LATE, so the trail stays true.
+	{"refile-window", "A returned claim is re-filed within 60 days of receiving the return notice, or it is denied", "warn", "PhilHealth Advisory No. 2026-0063 (Circular No. 35 s. 2013)", srcPA0063},
 }
 
 // requirement looks one up; a missing ID is a programming error.

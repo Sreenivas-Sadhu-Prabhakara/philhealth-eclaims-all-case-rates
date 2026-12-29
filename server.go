@@ -140,7 +140,7 @@ type claimView struct {
 }
 
 func view(reg *eclaims.Register, c *eclaims.Claim, today eclaims.Date) claimView {
-	v := claimView{Claim: *c, Assessment: reg.Assess(c, today), PIN: eclaims.FormatPIN(c.Data.PatientPIN), MemberPIN: eclaims.FormatPIN(c.Data.MemberPIN)}
+	v := claimView{Claim: *c, Assessment: reg.Shown(c, today), PIN: eclaims.FormatPIN(c.Data.PatientPIN), MemberPIN: eclaims.FormatPIN(c.Data.MemberPIN)}
 	if c.Data.SOATotal != nil {
 		v.SOA = c.Data.SOATotal.String()
 	}

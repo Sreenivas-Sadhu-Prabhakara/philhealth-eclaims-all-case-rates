@@ -233,6 +233,7 @@ func TestTapatOnlyWhereTheCircularAllowsIt(t *testing.T) {
 		"counts for another admission": {func(d *ClaimData, _ []RateRow) { d.SPRFor = "2026-11-01" }, "undetermined"},
 		"PBEF says not eligible":       {func(d *ClaimData, _ []RateRow) { d.PBEFResult = "not-eligible" }, "not-applicable"},
 		"outpatient":                   {func(d *ClaimData, _ []RateRow) { d.PatientType = "outpatient" }, "not-applicable"},
+		"more months than the window":  {func(d *ClaimData, _ []RateRow) { d.SPRPaid = ptr(19) }, "undetermined"},
 	}
 	for name, k := range cases {
 		d, rows := tapatClaim()

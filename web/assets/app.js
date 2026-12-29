@@ -298,16 +298,20 @@
       });
     }
 
-    var cls = a.canFile ? "ok" : a.blocking ? "bad" : "warn";
+    // A locked claim shows the check frozen at its last filing (the server sends that one), not a re-check as of today.
+    var locked = !v.status.editable;
+    var cls = locked ? "warn" : a.canFile ? "ok" : a.blocking ? "bad" : "warn";
     var verdict = h("div", { class: "verdict " + cls });
     if (a.draft) verdict.appendChild(h("div", { class: "stamp", text: "DRAFT" }));
-    verdict.appendChild(h("div", { class: "k", text: "Case-rate amount this tool computes" + (a.draft ? " (unconfirmed figures)" : "") }));
+    verdict.appendChild(h("div", { class: "k", text: (locked ? "Case-rate amount computed when it was filed on " + a.filingOn : "Case-rate amount this tool computes") + (a.draft ? " (unconfirmed figures)" : "") }));
     verdict.appendChild(a.totalKnown ? h("div", { class: "v", text: pesos(a.total) }) : h("div", { class: "v none", text: a.total ? "Incomplete: " + pesos(a.total) + " so far" : "No amount" }));
     if (a.totalNote) verdict.appendChild(h("div", { class: "sub", text: a.totalNote + "." }));
-    verdict.appendChild(h("div", { class: "sub", text: a.canFile
+    verdict.appendChild(h("div", { class: "sub", text: locked
+      ? "This is the check as it stood at that filing, kept frozen. The claim is now " + v.status.state + ": " + v.status.message.replace(/\.$/, "") + "."
+      : a.canFile
       ? "No blocking finding. It can be recorded as filed. That means complete against this tool's checks, not accepted by PhilHealth."
       : (a.blocking + " blocking finding" + (a.blocking === 1 ? "" : "s") + (a.draft ? " and unconfirmed rate figures" : "") + ": fix these before you transmit.") }));
-    if (a.filingDue) verdict.appendChild(h("div", { class: "sub", text: "File by " + a.filingDue + " (" + a.params.filingDays + " days from discharge, as this tool counts them): " + (a.filingDaysLeft >= 0 ? a.filingDaysLeft + " days left." : (-a.filingDaysLeft) + " days late.") }));
+    if (a.filingDue && !locked) verdict.appendChild(h("div", { class: "sub", text: "File by " + a.filingDue + " (" + a.params.filingDays + " days from discharge, as this tool counts them): " + (a.filingDaysLeft >= 0 ? a.filingDaysLeft + " days left." : (-a.filingDaysLeft) + " days late.") }));
     box.appendChild(verdict);
 
     var lines = h("div", { class: "lines" });
@@ -441,11 +445,11 @@
     var p = "ra-" + r.id + "-";
     var wrap = h("div");
     if (!ok) {
-      var by = h("input", { type: "text", id: p + "by" }), from = h("input", { type: "date", id: p + "from", value: r.from }), amt = h("input", { type: "text", id: p + "amt", inputmode: "decimal", placeholder: "re-type it from the circular" });
+      var by = h("input", { type: "text", id: p + "by" }), from = h("input", { type: "date", id: p + "from" }), amt = h("input", { type: "text", id: p + "amt", inputmode: "decimal", placeholder: "re-type it from the circular" });
       wrap.appendChild(h("details", null, h("summary", { text: "Confirm this row" }),
         h("div", { class: "row3" },
           h("div", { class: "field" }, h("label", { "for": p + "amt", text: "Amount, PHP" }), h("div", { class: "inp" }, amt)),
-          h("div", { class: "field" }, h("label", { "for": p + "from", text: "First admission date it applies to" }), h("div", { class: "inp" }, from)),
+          h("div", { class: "field" }, h("label", { "for": p + "from", text: "First admission date it applies to, from your copy" }), h("div", { class: "inp" }, from)),
           h("div", { class: "field" }, h("label", { "for": p + "by", text: "Checked by" }), h("div", { class: "inp" }, by))),
         h("button", { class: "btn primary", type: "button", text: "Confirm", onclick: function () {
           api("POST", "api/rate/confirm", { id: r.id, by: by.value, from: from.value, amount: amt.value }).then(function () { flash("Row " + r.id + " confirmed.", "ok"); load(); }).catch(fail);

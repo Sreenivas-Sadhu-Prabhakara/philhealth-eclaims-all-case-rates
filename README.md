@@ -43,7 +43,7 @@ Part of [Open MSME](https://sreenivas-sadhu-prabhakara.github.io/openmsme/): fre
 
 ## Who it's for
 
-Small hospitals, infirmaries, dialysis, surgical and maternity clinics accredited by PhilHealth. That means the records or billing staff who code confinements and prepare eClaims, usually without a claims department.
+Small hospitals, infirmaries, surgical and maternity clinics accredited by PhilHealth. Dialysis clinics can use it for confinements only: the per-session hemodialysis package is not covered. That means the records or billing staff who code confinements and prepare eClaims, usually without a claims department.
 
 ## The named rules it implements
 
@@ -90,7 +90,7 @@ go test ./...
 ## The register is a book, not a spreadsheet
 
 - **Claims.** A claim's worksheet can be edited only while it is a draft or after a return notice. Once it is recorded as filed it is locked.
-- **Filings.** Each filing and re-filing stores a frozen copy of the worksheet, its computation and the rate rows used, so a later rate change cannot rewrite it.
+- **Filings.** Each filing and re-filing stores a frozen copy of the worksheet, its computation and the rate rows used, so a later rate change cannot rewrite it. The builder and the export show a locked claim (filed, re-filed, paid or denied) as it was computed at its last filing, not re-checked against today.
 - **The trail is append-only.** Nothing is edited or deleted. A wrong entry is voided by a correction that names it and says why, and the voided entry stays visible. The day an event happened (stated by you, never in the future) and the moment it was recorded (the tool's clock) are separate fields.
 - **Status is never stored.** It is derived by replaying the trail in event-date order, so a correction recorded late gives the same status as the right entry recorded in time (there is a test).
 - **Rate rows are never edited.** A wrong row is withdrawn and a new one added. Withdrawing names the open claims that relied on it. The one editable field is your own indication list.

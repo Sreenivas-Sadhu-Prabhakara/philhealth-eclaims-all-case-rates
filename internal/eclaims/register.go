@@ -89,6 +89,25 @@ func (r *Register) Assess(c *Claim, today Date) Assessment {
 	return Assess(c.Data, r.Rates, r.Params, today, today)
 }
 
+// Shown is the check a claim displays and exports. A locked claim (filed,
+// re-filed, paid or denied) shows the computation frozen at its last filing:
+// re-checking it today would call an on-time filing late, or drop an amount
+// whose rate row was withdrawn after it was filed.
+func (r *Register) Shown(c *Claim, today Date) Assessment {
+	if s, err := r.Status(c, today); err == nil && !s.Editable {
+		var last *Snapshot
+		for _, e := range active(c.Events) {
+			if e.Snapshot != nil {
+				last = e.Snapshot
+			}
+		}
+		if last != nil {
+			return last.Assessment
+		}
+	}
+	return r.Assess(c, today)
+}
+
 // NewClaim starts a draft from the facility defaults.
 func (r *Register) NewClaim(d ClaimData) (*Claim, error) {
 	if d.Level == "" {

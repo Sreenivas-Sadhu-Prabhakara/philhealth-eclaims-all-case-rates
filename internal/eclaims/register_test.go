@@ -248,3 +248,52 @@ func TestNormaliseRefusesMalformedButKeepsIncomplete(t *testing.T) {
 		t.Fatalf("%q %v", d.PatientPIN, err)
 	}
 }
+
+// Reviewer: a claim filed on time, opened weeks later, read "N days late" and,
+// once its rate row was withdrawn, "No amount" with a blocking finding — on a paid claim.
+func TestALockedClaimShowsWhatWasFiledNotTodaysRecheck(t *testing.T) {
+	r, c := readyRegister(t) // discharged 3 Oct, so the 60 days ended 2 Dec
+	record(t, r, c.ID, EvFiled, "2026-10-10")
+	record(t, r, c.ID, EvPaid, "2026-11-15", "29,000")
+	if _, _, err := r.WithdrawRate("R001", "replaced", today); err != nil {
+		t.Fatal(err)
+	}
+	a := r.Shown(c, today)
+	if a.FilingOn != "2026-10-10" || a.Total != 2900000 || !a.TotalKnown || *a.FilingDaysLeft < 0 || has(a, "filing-window", "") != nil || has(a, "rate-in-data", "") != nil {
+		t.Fatalf("a paid claim shows a re-check as of today: filed %s total %s left %v findings %+v", a.FilingOn, a.Total, *a.FilingDaysLeft, a.Findings)
+	}
+	if p, _ := r.Export(c, today); p.Assessment.Total != 2900000 || p.Assessment.FilingOn != "2026-10-10" {
+		t.Fatalf("the export carries today's re-check, not the filing: %+v", p.Assessment.FilingOn)
+	}
+	if _, err := r.Record(c.ID, NewEvent{Kind: EvCorrection, Voids: 2, On: "2026-12-29", Reason: "voucher was for another claim"}, today); err != nil {
+		t.Fatal(err) // void the payment: still filed, still frozen
+	}
+	if a := r.Shown(c, today); a.FilingOn != "2026-10-10" {
+		t.Fatal("a filed claim shows today's re-check")
+	}
+	draft, _ := r.NewClaim(nsd())
+	if a := r.Shown(draft, today); a.FilingOn != today || a.TotalKnown {
+		t.Fatal("a draft must be checked as of today, against the current table")
+	}
+}
+
+// Reviewer: a data file whose filing entry had lost its frozen copy made every page panic.
+func TestAFilingWithoutItsFrozenCopyIsReportedNotAPanic(t *testing.T) {
+	for _, kind := range []string{EvFiled, EvRefiled} {
+		events := []Event{{Seq: 1, Kind: EvFiled, On: "2026-10-10", Snapshot: &Snapshot{}}, {Seq: 2, Kind: EvReturned, On: "2026-10-20", Reason: "x"}, {Seq: 3, Kind: EvRefiled, On: "2026-10-25", Snapshot: &Snapshot{}}}
+		for i := range events {
+			if events[i].Kind == kind {
+				events[i].Snapshot = nil
+			}
+		}
+		if _, err := Replay(events, DefaultParams(), today); err == nil || !strings.Contains(err.Error(), "damaged") {
+			t.Errorf("%s without its frozen copy: %v", kind, err)
+		}
+	}
+}
+
+func TestALateRefilingIsRecordedSoItsRuleDoesNotClaimToBlock(t *testing.T) {
+	if requirement("refile-window").Severity == "block" {
+		t.Fatal("the rules table says a late re-filing blocks, but Record accepts it and marks it LATE (TestRefilingClockLapses)")
+	}
+}

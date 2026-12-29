@@ -355,6 +355,9 @@ func (x *assessor) tapat(first *RateRow) {
 	case d.SPRFor != d.Admitted:
 		unknown(fmt.Sprintf("the contribution counts were entered for an admission on %s; the admission is now %s — re-enter them for the new window", d.SPRFor, d.Admitted))
 		return
+	case *d.SPRPaid > p.SPRWindow:
+		unknown(fmt.Sprintf("%d months paid were entered, more than the %d months the window holds: re-read the contribution record for the %d months before admission", *d.SPRPaid, p.SPRWindow, p.SPRWindow))
+		return
 	}
 	counted := *d.SPRPaid - *d.SPRRetroLate
 	if counted < p.SPRMonths {

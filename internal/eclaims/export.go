@@ -27,7 +27,7 @@ func (r *Register) Export(c *Claim, today Date) (ExportPackage, error) {
 	if err != nil {
 		return ExportPackage{}, err
 	}
-	a := r.Assess(c, today)
+	a := r.Shown(c, today)
 	return ExportPackage{Format: ExportFormat, Notice: ExportNotice, ExportedAt: stamp(), ClaimID: c.ID, Status: s, Data: c.Data, Assessment: a, Rows: rowsUsed(a, r.Rates), Events: c.Events}, nil
 }
 

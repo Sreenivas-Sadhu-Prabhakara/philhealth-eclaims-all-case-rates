@@ -98,6 +98,9 @@ func Replay(events []Event, p Params, today Date) (Status, error) {
 			if s.State != "draft" {
 				return s, bad()
 			}
+			if e.Snapshot == nil {
+				return s, lostSnapshot(e)
+			}
 			s.FiledOn = e.On
 			s.Expected = e.Snapshot.Assessment.Total
 		case EvReturned:
@@ -109,6 +112,9 @@ func Replay(events []Event, p Params, today Date) (Status, error) {
 		case EvRefiled:
 			if s.State != "returned" {
 				return s, bad()
+			}
+			if e.Snapshot == nil {
+				return s, lostSnapshot(e)
 			}
 			s.Expected = e.Snapshot.Assessment.Total
 		case EvPaid:
@@ -155,6 +161,12 @@ func Replay(events []Event, p Params, today Date) (Status, error) {
 		s.Message = "denied on " + string(s.Since)
 	}
 	return s, nil
+}
+
+// lostSnapshot reports a filing whose frozen copy is missing: only a damaged
+// or hand-edited data file can hold one, since Record always stores it.
+func lostSnapshot(e Event) error {
+	return fmt.Errorf("entry %d (%s on %s) has lost its frozen copy of what was filed: the data file is damaged — put your backup copy in its place", e.Seq, e.Kind, e.On)
 }
 
 // NewEvent is what the operator asks to record. The register fills in Seq,
